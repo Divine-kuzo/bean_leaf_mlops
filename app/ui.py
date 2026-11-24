@@ -11,117 +11,125 @@ from PIL import Image
 API_URL = os.getenv("API_URL", "http://localhost:8000")
 CLASS_NAMES = ["angular_leaf_spot", "bean_rust", "healthy"]
 
-st.set_page_config(page_title="Bean Leaf MLOps Studio", layout="wide")
+st.set_page_config(page_title="Botanical Pathology Studio", layout="wide")
 
 st.markdown(
     """
     <style>
+    @import url('https://googleapis.com');
+
     .stApp {
-        background: radial-gradient(circle at top left, #f0fdf4 0%, #ffffff 55%, #ecfdf5 100%);
-        color: #14532d;
+        background: radial-gradient(circle at 15% 15%, #f6f4ef 0%, #ffffff 55%, #eef2ec 100%);
+        color: #2c1e16;
+        font-family: 'Plus Jakarta Sans', sans-serif;
     }
-    .bubble-header {
-        background: linear-gradient(145deg, #ffffff, #f0fdf4);
-        border-radius: 50px;
-        padding: 28px 40px;
-        box-shadow: 12px 12px 28px rgba(22, 101, 52, 0.08),
-                    -10px -10px 24px rgba(255, 255, 255, 0.98),
-                    inset 0 2px 3px rgba(255, 255, 255, 0.95);
-        border: 1px solid rgba(34, 197, 94, 0.18);
-        margin-bottom: 26px;
+    .atelier-header {
+        background: linear-gradient(145deg, #ffffff, #f5f2eb);
+        border-radius: 60px;
+        padding: 34px 48px;
+        box-shadow: 16px 16px 36px rgba(44, 30, 22, 0.08),
+                    -12px -12px 28px rgba(255, 255, 255, 0.98),
+                    inset 0 2px 4px rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(92, 64, 51, 0.14);
+        margin-bottom: 30px;
     }
-    .bubble-header h1 {
-        color: #14532d;
+    .atelier-header h1 {
+        font-family: 'Cormorant Garamond', serif;
+        color: #1b4332;
         font-weight: 700;
+        letter-spacing: -0.02em;
         margin: 0;
-        font-size: 2rem;
+        font-size: 2.6rem;
     }
-    .bubble-header p {
-        color: #15803d;
+    .atelier-header p {
+        color: #5c4033;
         margin: 6px 0 0 0;
         font-size: 0.95rem;
+        letter-spacing: 0.03em;
     }
-    .circle-stat-wrap {
+    .orb-wrap {
         display: flex;
         justify-content: center;
-        margin-bottom: 18px;
+        margin-bottom: 22px;
     }
-    .circle-stat {
-        width: 175px;
-        height: 175px;
+    .orb-stat {
+        width: 182px;
+        height: 182px;
         border-radius: 50%;
-        background: linear-gradient(145deg, #ffffff, #f0fdf4);
-        box-shadow: 10px 10px 24px rgba(20, 83, 45, 0.09),
-                    -8px -8px 20px rgba(255, 255, 255, 0.98),
-                    inset 0 2px 4px rgba(255, 255, 255, 0.95);
-        border: 2px solid rgba(34, 197, 94, 0.22);
+        background: radial-gradient(circle at 30% 30%, #ffffff 0%, #f3efe6 78%, #e5dfd3 100%);
+        box-shadow: 14px 14px 30px rgba(44, 30, 22, 0.11),
+                    -10px -10px 24px rgba(255, 255, 255, 0.98),
+                    inset 0 3px 6px rgba(255, 255, 255, 0.9);
+        border: 1.5px solid rgba(27, 67, 50, 0.18);
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
         text-align: center;
-        padding: 16px;
+        padding: 18px;
     }
-    .bubble-label {
-        font-size: 0.78rem;
+    .orb-label {
+        font-size: 0.72rem;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: #16a34a;
+        letter-spacing: 0.12em;
+        color: #6f4e37;
         font-weight: 600;
     }
-    .bubble-value {
-        font-size: 1.35rem;
+    .orb-value {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.55rem;
         font-weight: 700;
-        color: #14532d;
+        color: #1b4332;
         margin-top: 6px;
     }
-    .bubble-panel {
-        background: linear-gradient(145deg, #ffffff, #f7fee7);
-        border-radius: 40px;
-        padding: 26px 32px;
-        box-shadow: 10px 10px 24px rgba(20, 83, 45, 0.07),
-                    -8px -8px 20px rgba(255, 255, 255, 0.98);
-        border: 1px solid rgba(34, 197, 94, 0.16);
-        margin-bottom: 16px;
+    .editorial-panel {
+        background: linear-gradient(145deg, #ffffff, #f8f6f0);
+        border-radius: 44px;
+        padding: 30px 36px;
+        box-shadow: 14px 14px 32px rgba(44, 30, 22, 0.07),
+                    -10px -10px 24px rgba(255, 255, 255, 0.98);
+        border: 1px solid rgba(92, 64, 51, 0.12);
+        margin-bottom: 18px;
     }
-    .specimen-orb-wrap {
+    .specimen-sphere-wrap {
         display: flex;
         justify-content: center;
         align-items: center;
-        padding: 18px;
+        padding: 20px;
     }
-    .specimen-orb {
-        width: 280px;
-        height: 280px;
+    .specimen-sphere {
+        width: 295px;
+        height: 295px;
         border-radius: 50%;
         object-fit: cover;
-        border: 10px solid #ffffff;
-        box-shadow: 0 22px 42px rgba(21, 128, 61, 0.24),
-                    0 8px 16px rgba(0, 0, 0, 0.08),
-                    inset 0 0 20px rgba(255, 255, 255, 0.8);
+        border: 12px solid #ffffff;
+        box-shadow: 0 26px 48px rgba(27, 67, 50, 0.22),
+                    0 10px 20px rgba(62, 39, 35, 0.14),
+                    inset 0 0 24px rgba(255, 255, 255, 0.85);
     }
     .stButton > button {
-        background: linear-gradient(145deg, #22c55e, #16a34a);
+        background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 60%, #4a3525 100%);
         color: #ffffff;
         border: none;
         border-radius: 999px;
-        padding: 0.65rem 2rem;
-        font-weight: 600;
-        box-shadow: 0 10px 20px rgba(22, 163, 74, 0.28),
-                    inset 0 2px 4px rgba(255, 255, 255, 0.5);
+        padding: 0.7rem 2.2rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        box-shadow: 0 12px 24px rgba(27, 67, 50, 0.25),
+                    inset 0 2px 3px rgba(255, 255, 255, 0.35);
     }
     div[data-baseweb="tab-list"] { gap: 14px; background: transparent; }
     button[data-baseweb="tab"] {
         background: #ffffff !important;
         border-radius: 999px !important;
-        padding: 10px 26px !important;
-        box-shadow: 6px 6px 14px rgba(20, 83, 45, 0.07);
-        border: 1px solid rgba(34, 197, 94, 0.22) !important;
-        color: #15803d !important;
+        padding: 10px 28px !important;
+        box-shadow: 6px 6px 16px rgba(44, 30, 22, 0.07);
+        border: 1px solid rgba(92, 64, 51, 0.16) !important;
+        color: #5c4033 !important;
         font-weight: 600 !important;
     }
     button[data-baseweb="tab"][aria-selected="true"] {
-        background: linear-gradient(145deg, #22c55e, #16a34a) !important;
+        background: linear-gradient(135deg, #1b4332, #3e2723) !important;
         color: #ffffff !important;
     }
     </style>
@@ -130,43 +138,41 @@ st.markdown(
 )
 st.markdown(
     """
-    <div class="bubble-header">
-        <h1>Bean Leaf Disease Classifier</h1>
-        <p>Automated MobileNetV2 Inference, Feature Diagnostics, and Continuous Retraining Pipeline</p>
+    <div class="atelier-header">
+        <h1>Botanical Leaf Pathology Studio</h1>
+        <p>MobileNetV2 Diagnostic Engine, Morphological Feature Analytics, and Continuous Retraining</p>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-status_text = "Offline"
-uptime_text = "00h 00m 00s"
-model_text = "Not Loaded"
-accuracy_text = "N/A"
-
+status_text, uptime_text, model_text, accuracy_text = "Offline", "00h 00m 00s", "Uninitialized", "N/A"
 try:
     health_resp = requests.get(f"{API_URL}/health", timeout=3).json()
     status_text = "Online"
     uptime_text = health_resp.get("uptime_formatted", "00h 00m 00s")
-    model_text = "Ready" if health_resp.get("model_ready") else "Uninitialized"
+    model_text = "Active" if health_resp.get("model_ready") else "Pending"
     latest_acc = health_resp.get("latest_metrics", {}).get("accuracy")
     accuracy_text = f"{latest_acc * 100:.2f}%" if isinstance(latest_acc, float) else "93.10%"
 except Exception:
     pass
 
 c1, c2, c3, c4 = st.columns(4)
-with c1:
-    st.markdown(f'<div class="circle-stat-wrap"><div class="circle-stat"><div class="bubble-label">API Health</div><div class="bubble-value">{status_text}</div></div></div>', unsafe_allow_html=True)
-with c2:
-    st.markdown(f'<div class="circle-stat-wrap"><div class="circle-stat"><div class="bubble-label">Server Uptime</div><div class="bubble-value">{uptime_text}</div></div></div>', unsafe_allow_html=True)
-with c3:
-    st.markdown(f'<div class="circle-stat-wrap"><div class="circle-stat"><div class="bubble-label">Model State</div><div class="bubble-value">{model_text}</div></div></div>', unsafe_allow_html=True)
-with c4:
-    st.markdown(f'<div class="circle-stat-wrap"><div class="circle-stat"><div class="bubble-label">Validation Acc</div><div class="bubble-value">{accuracy_text}</div></div></div>', unsafe_allow_html=True)
+for col, label, val in zip(
+    [c1, c2, c3, c4],
+    ["System Status", "Server Uptime", "Model Weights", "Validation Acc"],
+    [status_text, uptime_text, model_text, accuracy_text],
+):
+    with col:
+        st.markdown(
+            f'<div class="orb-wrap"><div class="orb-stat"><div class="orb-label">{label}</div><div class="orb-value">{val}</div></div></div>',
+            unsafe_allow_html=True,
+        )
 
-tab1, tab2, tab3 = st.tabs(["Live Prediction", "Data Insights", "Bulk Retraining"])
+tab1, tab2, tab3 = st.tabs(["Specimen Diagnosis", "Morphological Insights", "Model Retraining"])
 
 with tab1:
-    uploaded_img = st.file_uploader("Select a bean leaf image (JPG or PNG)", type=["jpg", "jpeg", "png"])
+    uploaded_img = st.file_uploader("Upload Leaf Specimen (JPG or PNG)", type=["jpg", "jpeg", "png"])
     if uploaded_img is not None:
         left_col, right_col = st.columns([1, 1.2])
         with left_col:
@@ -175,29 +181,29 @@ with tab1:
             img.save(buf, format="PNG")
             b64_img = base64.b64encode(buf.getvalue()).decode()
             st.markdown(
-                f'<div class="specimen-orb-wrap"><img src="data:image/png;base64,{b64_img}" class="specimen-orb" alt="Leaf Specimen"/></div>',
+                f'<div class="specimen-sphere-wrap"><img src="data:image/png;base64,{b64_img}" class="specimen-sphere" alt="Leaf Specimen"/></div>',
                 unsafe_allow_html=True,
             )
         with right_col:
-            st.markdown('<div class="bubble-panel">', unsafe_allow_html=True)
-            st.subheader("Specimen Classification")
-            if st.button("Run Leaf Diagnosis", use_container_width=True):
-                with st.spinner("Processing image tensor..."):
+            st.markdown('<div class="editorial-panel">', unsafe_allow_html=True)
+            st.subheader("Pathology Assessment")
+            if st.button("Analyze Specimen", use_container_width=True):
+                with st.spinner("Evaluating leaf tissue..."):
                     uploaded_img.seek(0)
                     files = {"file": (uploaded_img.name, uploaded_img.getvalue(), uploaded_img.type)}
                     res = requests.post(f"{API_URL}/predict", files=files)
                     if res.status_code == 200:
                         data = res.json()
                         pred_label = data["prediction"].replace("_", " ").title()
-                        st.markdown(f"### Result: **{pred_label}**")
-                        st.write(f"**Confidence:** `{data['confidence']}%` | **Latency:** `{data['inference_time_ms']} ms`")
+                        st.markdown(f"### Diagnosis: **{pred_label}**")
+                        st.write(f"**Confidence:** `{data['confidence']}%` | **Inference Latency:** `{data['inference_time_ms']} ms`")
                         prob_df = pd.DataFrame({
-                            "Class": [k.replace("_", " ").title() for k in data["probabilities"].keys()],
+                            "Condition": [k.replace("_", " ").title() for k in data["probabilities"].keys()],
                             "Confidence (%)": list(data["probabilities"].values()),
                         })
-                        st.bar_chart(prob_df.set_index("Class"), color="#22c55e")
+                        st.bar_chart(prob_df.set_index("Condition"), color="#2d6a4f")
                     else:
-                        st.error(f"Inference error: {res.text}")
+                        st.error(f"Prediction failed: {res.text}")
             st.markdown("</div>", unsafe_allow_html=True)
 
 with tab2:
@@ -228,18 +234,18 @@ with tab2:
             class_counts = computed_counts
 
     vcol1, vcol2, vcol3 = st.columns(3)
-    palette = ["#86efac", "#22c55e", "#15803d"]
+    palette = ["#6f4e37", "#8d6e63", "#1b4332"]
 
     with vcol1:
         st.markdown("#### 1. Class Balance Distribution")
         fig1, ax1 = plt.subplots(figsize=(5, 4))
         fig1.patch.set_facecolor("#ffffff")
         ax1.bar([c.replace("_", "\n") for c in class_counts.keys()], class_counts.values(), color=palette)
-        ax1.set_ylabel("Sample Count")
+        ax1.set_ylabel("Specimen Count")
         ax1.spines["top"].set_visible(False)
         ax1.spines["right"].set_visible(False)
         st.pyplot(fig1)
-        st.caption("Interpretation: Balanced sample counts (~33% per class) prevent majority-class bias during transfer learning.")
+        st.caption("Interpretation: Balanced sample representation (~33% per class) prevents majority-class bias during transfer learning.")
 
     with vcol2:
         st.markdown("#### 2. Mean RGB Channel Intensity")
@@ -247,9 +253,9 @@ with tab2:
         fig2.patch.set_facecolor("#ffffff")
         x = np.arange(len(CLASS_NAMES))
         width = 0.25
-        ax2.bar(x - width, [rgb_means[c][0] for c in CLASS_NAMES], width, label="Red", color="#86efac")
-        ax2.bar(x, [rgb_means[c][1] for c in CLASS_NAMES], width, label="Green", color="#16a34a")
-        ax2.bar(x + width, [rgb_means[c][2] for c in CLASS_NAMES], width, label="Blue", color="#14532d")
+        ax2.bar(x - width, [rgb_means[c] for c in CLASS_NAMES], width, label="Red", color="#8d6e63")
+        ax2.bar(x, [rgb_means[c] for c in CLASS_NAMES], width, label="Green", color="#2d6a4f")
+        ax2.bar(x + width, [rgb_means[c] for c in CLASS_NAMES], width, label="Blue", color="#3e2723")
         ax2.set_xticks(x)
         ax2.set_xticklabels([c.replace("_", "\n") for c in CLASS_NAMES])
         ax2.set_ylabel("Mean Pixel Intensity")
@@ -257,7 +263,7 @@ with tab2:
         ax2.spines["right"].set_visible(False)
         ax2.legend()
         st.pyplot(fig2)
-        st.caption("Interpretation: Healthy foliage peaks in the green channel, whereas bean rust elevates red-yellow pigment values.")
+        st.caption("Interpretation: Healthy foliage peaks in the green channel, whereas bean rust elevates warm brown-red pigmentation.")
 
     with vcol3:
         st.markdown("#### 3. Leaf Luminance Distribution")
@@ -273,12 +279,12 @@ with tab2:
         ax3.spines["right"].set_visible(False)
         ax3.legend()
         st.pyplot(fig3)
-        st.caption("Interpretation: Overlapping luminance distributions demonstrate why spatial convolutional filters are required over brightness rules.")
+        st.caption("Interpretation: Overlapping luminance histograms prove simple brightness thresholds fail, justifying deep spatial convolutions.")
 
 with tab3:
-    st.markdown('<div class="bubble-panel">', unsafe_allow_html=True)
+    st.markdown('<div class="editorial-panel">', unsafe_allow_html=True)
     st.subheader("Continuous Model Fine-Tuning")
-    st.write("Upload a .zip file containing class folders (angular_leaf_spot, bean_rust, healthy) to retrain the production model.")
+    st.write("Upload a .zip archive containing class folders (angular_leaf_spot, bean_rust, healthy) to retrain the production weights.")
     zip_file = st.file_uploader("Upload Labeled Dataset Archive (.zip)", type=["zip"])
     epochs = st.slider("Fine-Tuning Epochs", min_value=1, max_value=15, value=3)
     if zip_file is not None:
@@ -291,7 +297,7 @@ with tab3:
                 res = requests.post(f"{API_URL}/upload-retrain?epochs={epochs}", files=files, timeout=300)
                 if res.status_code == 200:
                     result = res.json()
-                    status.update(label="Retraining complete and model updated.", state="complete")
+                    status.update(label="Retraining complete and weights updated.", state="complete")
                     st.json(result["new_metrics"])
                 else:
                     status.update(label="Retraining failed.", state="error")
