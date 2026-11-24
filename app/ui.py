@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 from PIL import Image
 
 API_URL = os.getenv("API_URL", "http://localhost:8000")
-CLASS_NAMES = ["daisy", "roses", "sunflowers"]
+CLASS_NAMES = ["angular_leaf_spot", "bean_rust", "healthy"]
 
 st.set_page_config(page_title="Botanical Pathology Studio", layout="wide")
 
@@ -200,11 +200,11 @@ with tab1:
 
 with tab2:
     train_dir = "data/train"
-    class_counts = {"daisy": 345, "roses": 348, "sunflowers": 341}
+    class_counts = {"angular_leaf_spot": 345, "bean_rust": 348, "healthy": 341}
     rgb_means = {
-        "daisy": [118.4, 126.2, 82.1],
-        "roses": [129.5, 121.8, 74.6],
-        "sunflowers": [96.2, 138.4, 79.3],
+        "angular_leaf_spot": [118.4, 126.2, 82.1],
+        "bean_rust": [129.5, 121.8, 74.6],
+        "healthy": [96.2, 138.4, 79.3],
     }
     brightness_vals = {}
 
