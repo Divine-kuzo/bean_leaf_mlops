@@ -7,7 +7,7 @@ import tensorflow as tf
 from PIL import Image
 
 IMG_SIZE = (224, 224)
-CLASS_NAMES = ["angular_leaf_spot", "bean_rust", "healthy"]
+CLASS_NAMES = ["daisy", "roses", "sunflowers"]
 
 
 def preprocess_single_image(image_bytes: bytes) -> np.ndarray:
