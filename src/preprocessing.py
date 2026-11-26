@@ -43,6 +43,21 @@ def extract_and_organize_zip(zip_bytes: bytes, extract_dir: str = "data/retrain_
     return extract_dir
 
 
+def create_tf_eval_dataset_from_dir(data_dir: str, batch_size: int = 16):
+    eval_ds = tf.keras.utils.image_dataset_from_directory(
+        data_dir,
+        shuffle=False,
+        image_size=IMG_SIZE,
+        batch_size=batch_size,
+        label_mode="categorical",
+        class_names=CLASS_NAMES,
+    )
+
+    preprocess_layer = tf.keras.applications.mobilenet_v2.preprocess_input
+    eval_ds = eval_ds.map(lambda x, y: (preprocess_layer(x), y)).prefetch(tf.data.AUTOTUNE)
+    return eval_ds
+
+
 def create_tf_dataset_from_dir(data_dir: str, batch_size: int = 16, validation_split: float = 0.2):
     train_ds = tf.keras.utils.image_dataset_from_directory(
         data_dir,

@@ -3,10 +3,11 @@ import json
 import numpy as np
 import tensorflow as tf
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
-from src.preprocessing import IMG_SIZE, CLASS_NAMES, create_tf_dataset_from_dir
+from src.preprocessing import IMG_SIZE, CLASS_NAMES, create_tf_dataset_from_dir, create_tf_eval_dataset_from_dir
 
 MODEL_PATH = "models/_bean_classifier.h5"
 METRICS_PATH = "models/metrics.json"
+TEST_DIR = "data/test"
 
 
 def build_mobilenetv2_model(num_classes: int = len(CLASS_NAMES), learning_rate: float = 1e-4) -> tf.keras.Model:
@@ -60,6 +61,14 @@ def evaluate_model(model: tf.keras.Model, val_ds: tf.data.Dataset) -> dict:
 
 
 def retrain_existing_model(data_dir: str = "data/retrain_db", epochs: int = 5) -> dict:
+    if not os.path.isdir(TEST_DIR) or not any(
+        os.path.isdir(os.path.join(TEST_DIR, cls)) and os.listdir(os.path.join(TEST_DIR, cls))
+        for cls in CLASS_NAMES
+    ):
+        raise FileNotFoundError(
+            f"{TEST_DIR} is missing or empty; refusing to retrain without a held-out test set."
+        )
+
     train_ds, val_ds = create_tf_dataset_from_dir(data_dir, batch_size=16, validation_split=0.2)
 
     if os.path.exists(MODEL_PATH):
@@ -87,7 +96,9 @@ def retrain_existing_model(data_dir: str = "data/retrain_db", epochs: int = 5) -
         verbose=1,
     )
 
-    metrics = evaluate_model(model, val_ds)
+    test_ds = create_tf_eval_dataset_from_dir(TEST_DIR, batch_size=16)
+    metrics = evaluate_model(model, test_ds)
+
     os.makedirs(os.path.dirname(MODEL_PATH), exist_ok=True)
     model.save(MODEL_PATH)
 
