@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: bean-leaf-mlops
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    plan: starter
