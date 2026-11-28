@@ -15,6 +15,7 @@ The model is MobileNetV2. We started from a model that was already trained on ma
 ## Links
 
 - **Video demo:** https://drive.google.com/drive/folders/1aWGgj6UO6i1CMAt0H8KrtQ7f94qrE8zo?usp=sharing
+-  or ON ** YOUTUBE**:  https://youtu.be/OXc_tr80BK0
 - **Web app (UI):** http://68.183.170.97/
 - **API docs:** http://68.183.170.97/api/docs
 
